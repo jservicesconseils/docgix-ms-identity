@@ -27,6 +27,15 @@ public class CurrentAccount {
         return withRole(jwt, AccountRole.ORGANIZATION_ADMIN);
     }
 
+    public Account organizationMember(Jwt jwt) {
+        Account account = active(jwt);
+        if (account.getOrganization() == null) {
+            throw ApiException.forbidden();
+        }
+        requireMfa(account);
+        return account;
+    }
+
     public Account platformAdmin(Jwt jwt) {
         return withRole(jwt, AccountRole.PLATFORM_ADMIN);
     }
@@ -44,9 +53,13 @@ public class CurrentAccount {
         if (account.getRole() != role) {
             throw ApiException.forbidden();
         }
+        requireMfa(account);
+        return account;
+    }
+
+    private static void requireMfa(Account account) {
         if (account.isMfaRequired() && !account.isMfaEnabled()) {
             throw ApiException.mfaRequired();
         }
-        return account;
     }
 }

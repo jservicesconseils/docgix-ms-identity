@@ -172,6 +172,15 @@ class AccessFlowTest {
     }
 
     @Test
+    void anyMember_seesColleagues_butNotTheirDetails() throws Exception {
+        Account member = activeMember();
+        call(member.getCognitoSub(), get("/api/v1/directory")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[*].status").isNotEmpty())
+                .andExpect(jsonPath("$[0].email").doesNotExist());
+    }
+
+    @Test
     void anotherOrganization_isInvisible() throws Exception {
         UUID id = otherAdmin.getId();
         call("admin", get("/api/v1/users")).andExpect(jsonPath("$.length()").value(1));
