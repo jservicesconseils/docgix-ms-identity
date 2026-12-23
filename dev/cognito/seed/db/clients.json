@@ -1,0 +1,13 @@
+{
+  "Clients": {
+    "docgix-local": {
+      "ClientId": "docgix-local",
+      "ClientName": "docgix-local",
+      "UserPoolId": "local_docgix",
+      "AllowedOAuthFlowsUserPoolClient": false,
+      "RefreshTokenValidity": 30,
+      "CreationDate": "2026-12-23T00:00:00.000Z",
+      "LastModifiedDate": "2026-12-23T00:00:00.000Z"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "docgix-local-cognito",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node start.mjs" },
+  "dependencies": { "cognito-local": "5.3.0" }
+}

@@ -1,0 +1,87 @@
+{
+  "Options": {
+    "Id": "local_docgix",
+    "Name": "docgix-local",
+    "UsernameAttributes": [
+      "email"
+    ],
+    "AutoVerifiedAttributes": [
+      "email"
+    ],
+    "MfaConfiguration": "OFF",
+    "Policies": {
+      "PasswordPolicy": {
+        "MinimumLength": 12,
+        "RequireLowercase": true,
+        "RequireNumbers": true,
+        "RequireSymbols": true,
+        "RequireUppercase": true
+      }
+    },
+    "SchemaAttributes": [
+      {
+        "Name": "sub",
+        "AttributeDataType": "String",
+        "Mutable": true,
+        "Required": false,
+        "DeveloperOnlyAttribute": false
+      },
+      {
+        "Name": "name",
+        "AttributeDataType": "String",
+        "Mutable": true,
+        "Required": false,
+        "DeveloperOnlyAttribute": false
+      },
+      {
+        "Name": "email",
+        "AttributeDataType": "String",
+        "Mutable": true,
+        "Required": false,
+        "DeveloperOnlyAttribute": false
+      },
+      {
+        "Name": "email_verified",
+        "AttributeDataType": "Boolean",
+        "Mutable": true,
+        "Required": false,
+        "DeveloperOnlyAttribute": false
+      },
+      {
+        "Name": "custom:tenant_id",
+        "AttributeDataType": "String",
+        "Mutable": true,
+        "Required": false,
+        "DeveloperOnlyAttribute": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "64"
+        }
+      },
+      {
+        "Name": "custom:role",
+        "AttributeDataType": "String",
+        "Mutable": true,
+        "Required": false,
+        "DeveloperOnlyAttribute": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "30"
+        }
+      },
+      {
+        "Name": "custom:signup",
+        "AttributeDataType": "String",
+        "Mutable": true,
+        "Required": false,
+        "DeveloperOnlyAttribute": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      }
+    ]
+  },
+  "Users": {},
+  "Groups": {}
+}
