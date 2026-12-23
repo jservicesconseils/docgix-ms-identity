@@ -1,0 +1,25 @@
+target/
+*.class
+__pycache__/
+node_modules/
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
+.build/
+
+# Secrets
+.env
+*.pem
+*.p12
+
+# Éditeurs, OS, journaux
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+
+# Cognito simulé : comptes de test, gardés sur le poste
+dev/cognito/.cognito/
