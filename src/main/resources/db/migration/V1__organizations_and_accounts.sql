@@ -9,6 +9,9 @@ create table organizations (
     -- Le portail public d'une organisation reste fermé tant que l'équipe DocGix
     -- n'a pas vérifié son identité (DFD-109). L'équipe interne travaille sans attendre.
     verified_at  timestamp with time zone,
+    -- Compte de l'équipe DocGix qui a vérifié l'organisation.
+    verified_by  uuid,
+    admin_mfa_required boolean not null default false,
     created_at   timestamp with time zone not null
 );
 
@@ -24,14 +27,19 @@ create table accounts (
     job_title         varchar(100),
     phone             varchar(20),
     role              varchar(30)  not null,
-    status            varchar(20)  not null check (status in ('ACTIVE', 'DISABLED')),
-    terms_version     varchar(20)  not null,
-    terms_accepted_at timestamp with time zone not null,
+    status            varchar(20)  not null check (status in ('INVITED', 'ACTIVE', 'DISABLED')),
+    mfa_enabled       boolean      not null default false,
+    -- Date du dernier envoi de l'invitation ; vide pour une inscription en ligne.
+    invited_at        timestamp with time zone,
+    -- Vides tant qu'une personne invitée n'a pas activé son compte.
+    terms_version     varchar(20),
+    terms_accepted_at timestamp with time zone,
     created_at        timestamp with time zone not null,
     constraint accounts_type_matches_organization check (
         (type = 'ORGANIZATION' and organization_id is not null)
-        or (type = 'PERSONAL' and organization_id is null)
-    )
+        or (type in ('PERSONAL', 'PLATFORM') and organization_id is null)
+    ),
+    constraint accounts_active_accepted_terms check (status <> 'ACTIVE' or terms_accepted_at is not null)
 );
 
 create index accounts_organization_id_idx on accounts (organization_id);

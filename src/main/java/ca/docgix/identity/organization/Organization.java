@@ -45,6 +45,12 @@ public class Organization {
     /** Nul tant que DocGix n'a pas vérifié l'identité de l'organisation : son portail public reste fermé. */
     private Instant verifiedAt;
 
+    private UUID verifiedBy;
+
+    /** Politique de l'organisation : ses administrateurs doivent activer la double authentification. */
+    @Column(nullable = false)
+    private boolean adminMfaRequired;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -61,6 +67,20 @@ public class Organization {
         this.language = language;
         this.timeZone = timeZone;
         this.createdAt = createdAt;
+    }
+
+    public void verify(UUID platformAccountId, Instant now) {
+        this.verifiedAt = now;
+        this.verifiedBy = platformAccountId;
+    }
+
+    public void withdrawVerification() {
+        this.verifiedAt = null;
+        this.verifiedBy = null;
+    }
+
+    public void setAdminMfaRequired(boolean adminMfaRequired) {
+        this.adminMfaRequired = adminMfaRequired;
     }
 
     public UUID getId() {
@@ -85,6 +105,18 @@ public class Organization {
 
     public boolean isVerified() {
         return verifiedAt != null;
+    }
+
+    public Instant getVerifiedAt() {
+        return verifiedAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public boolean isAdminMfaRequired() {
+        return adminMfaRequired;
     }
 
     public String getLanguage() {

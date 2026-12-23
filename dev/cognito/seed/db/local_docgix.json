@@ -8,7 +8,7 @@
     "AutoVerifiedAttributes": [
       "email"
     ],
-    "MfaConfiguration": "OFF",
+    "MfaConfiguration": "OPTIONAL",
     "Policies": {
       "PasswordPolicy": {
         "MinimumLength": 12,

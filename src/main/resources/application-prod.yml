@@ -11,6 +11,8 @@ spring:
 docgix:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  platform:
+    admin-emails: ${PLATFORM_ADMIN_EMAILS}
   cognito:
     region: ${COGNITO_REGION}
     user-pool-id: ${COGNITO_USER_POOL_ID}

@@ -40,9 +40,23 @@ resource "aws_cognito_user_pool" "identity" {
     require_uppercase = true
     require_numbers   = true
     require_symbols   = true
+
+    # À garder aligné avec member/Invitations.java
+    temporary_password_validity_days = 7
   }
 
-  # Offerte, pas encore exigée : l'écran du second code reste à faire (DFD-22).
+  admin_create_user_config {
+    # false : l'inscription en ligne reste ouverte.
+    allow_admin_create_user_only = false
+    invite_message_template {
+      email_subject = "Votre invitation à DocGix"
+      email_message = "Bonjour,<br><br>Un collègue vous invite à utiliser DocGix.<br><br>Adresse : <a href=\"${var.ui_url}/login\">${var.ui_url}/login</a><br>Courriel : {username}<br>Mot de passe provisoire : <strong>{####}</strong><br><br>Il est valable 7 jours. Vous choisirez le vôtre à la première connexion."
+      sms_message   = "DocGix : {username}, mot de passe provisoire {####}"
+    }
+  }
+
+  # Exigée par docgix-ms-identity pour l'équipe DocGix, et pour les
+  # administrateurs des organisations qui l'ont choisi.
   mfa_configuration = "OPTIONAL"
   software_token_mfa_configuration {
     enabled = true

@@ -52,9 +52,12 @@ public class Account {
     private AccountStatus status;
 
     @Column(nullable = false)
+    private boolean mfaEnabled;
+
+    private Instant invitedAt;
+
     private String termsVersion;
 
-    @Column(nullable = false)
     private Instant termsAcceptedAt;
 
     @Column(nullable = false, updatable = false)
@@ -74,10 +77,13 @@ public class Account {
         this.fullName = fullName;
         this.jobTitle = jobTitle;
         this.phone = phone;
-        this.status = AccountStatus.ACTIVE;
-        this.termsVersion = termsVersion;
-        this.termsAcceptedAt = now;
         this.createdAt = now;
+        if (termsVersion == null) {
+            this.status = AccountStatus.INVITED;
+            this.invitedAt = now;
+        } else {
+            activate(termsVersion, now);
+        }
     }
 
     public static Account organizationAdmin(String cognitoSub, Organization organization, String email, String fullName,
@@ -92,12 +98,76 @@ public class Account {
                 fullName, null, phone, termsVersion, now);
     }
 
+    /** Membre invité par un administrateur : inactif jusqu'à ce qu'il accepte les conditions. */
+    public static Account invited(String cognitoSub, Organization organization, String email, String fullName,
+                                  String jobTitle, AccountRole role, Instant now) {
+        return new Account(cognitoSub, AccountType.ORGANIZATION, role, organization, email,
+                fullName, jobTitle, null, null, now);
+    }
+
+    public static Account platformAdmin(String cognitoSub, String email, String fullName, String phone,
+                                        String termsVersion, Instant now) {
+        return new Account(cognitoSub, AccountType.PLATFORM, AccountRole.PLATFORM_ADMIN, null, email,
+                fullName, null, phone, termsVersion, now);
+    }
+
+    public final void activate(String termsVersion, Instant now) {
+        this.status = AccountStatus.ACTIVE;
+        this.termsVersion = termsVersion;
+        this.termsAcceptedAt = now;
+    }
+
+    public void renewInvitation(Instant now) {
+        this.invitedAt = now;
+    }
+
+    public void update(String fullName, String jobTitle, AccountRole role) {
+        this.fullName = fullName;
+        this.jobTitle = jobTitle;
+        this.role = role;
+    }
+
     public void disable() {
         this.status = AccountStatus.DISABLED;
     }
 
+    /** Une personne désactivée avant d'avoir répondu à son invitation redevient invitée. */
+    public void enable() {
+        this.status = termsAcceptedAt == null ? AccountStatus.INVITED : AccountStatus.ACTIVE;
+    }
+
+    public void setMfaEnabled(boolean mfaEnabled) {
+        this.mfaEnabled = mfaEnabled;
+    }
+
+    /** L'équipe DocGix toujours ; les administrateurs d'une organisation si elle l'a décidé (DFD-22). */
+    public boolean isMfaRequired() {
+        return role == AccountRole.PLATFORM_ADMIN
+                || (role == AccountRole.ORGANIZATION_ADMIN && organization.isAdminMfaRequired());
+    }
+
     public boolean isActive() {
         return status == AccountStatus.ACTIVE;
+    }
+
+    public String getCognitoSub() {
+        return cognitoSub;
+    }
+
+    public AccountStatus getStatus() {
+        return status;
+    }
+
+    public boolean isMfaEnabled() {
+        return mfaEnabled;
+    }
+
+    public Instant getInvitedAt() {
+        return invitedAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
     public UUID getId() {

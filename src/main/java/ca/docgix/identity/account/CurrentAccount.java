@@ -1,0 +1,52 @@
+package ca.docgix.identity.account;
+
+import ca.docgix.identity.common.ApiException;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Component;
+
+/**
+ * Qui appelle, et avec quel droit. Lu en base à chaque appel plutôt que dans le
+ * jeton : une désactivation ou un changement de rôle prend effet tout de suite.
+ */
+@Component
+public class CurrentAccount {
+
+    private final AccountRepository accounts;
+
+    public CurrentAccount(AccountRepository accounts) {
+        this.accounts = accounts;
+    }
+
+    public Account active(Jwt jwt) {
+        Account account = accounts.findByCognitoSub(jwt.getSubject()).orElseThrow(ApiException::registrationIncomplete);
+        requireActive(account);
+        return account;
+    }
+
+    public Account organizationAdmin(Jwt jwt) {
+        return withRole(jwt, AccountRole.ORGANIZATION_ADMIN);
+    }
+
+    public Account platformAdmin(Jwt jwt) {
+        return withRole(jwt, AccountRole.PLATFORM_ADMIN);
+    }
+
+    public static void requireActive(Account account) {
+        switch (account.getStatus()) {
+            case DISABLED -> throw ApiException.accountDisabled();
+            case INVITED -> throw ApiException.invitationPending();
+            case ACTIVE -> { }
+        }
+    }
+
+    private Account withRole(Jwt jwt, AccountRole role) {
+        Account account = active(jwt);
+        if (account.getRole() != role) {
+            throw ApiException.forbidden();
+        }
+        if (account.isMfaRequired() && !account.isMfaEnabled()) {
+            throw ApiException.mfaRequired();
+        }
+        return account;
+    }
+}

@@ -46,6 +46,11 @@ public record SignupDraft(
         }
     }
 
+    @AssertTrue(message = "type de compte réservé")
+    public boolean isTypeAllowed() {
+        return type != AccountType.PLATFORM;
+    }
+
     @AssertTrue(message = "fuseau horaire inconnu")
     public boolean isTimeZoneKnown() {
         return timeZone == null || ZoneId.getAvailableZoneIds().contains(timeZone);

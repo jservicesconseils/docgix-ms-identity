@@ -2,7 +2,7 @@ package ca.docgix.identity.registration;
 
 import ca.docgix.identity.account.Account;
 import ca.docgix.identity.account.AccountResponse;
-import ca.docgix.identity.common.ApiException;
+import ca.docgix.identity.account.CurrentAccount;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,9 +45,7 @@ public class RegistrationController {
     }
 
     private static ResponseEntity<AccountResponse> ok(Account account) {
-        if (!account.isActive()) {
-            throw ApiException.accountDisabled();
-        }
+        CurrentAccount.requireActive(account);
         return ResponseEntity.ok(AccountResponse.from(account));
     }
 }

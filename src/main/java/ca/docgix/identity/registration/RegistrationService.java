@@ -8,6 +8,7 @@ import ca.docgix.identity.directory.UserDirectory;
 import ca.docgix.identity.directory.UserDirectory.DirectoryUser;
 import ca.docgix.identity.organization.Organization;
 import ca.docgix.identity.organization.OrganizationRepository;
+import ca.docgix.identity.platform.PlatformProperties;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
@@ -29,14 +30,17 @@ public class RegistrationService {
     private final UserDirectory directory;
     private final Validator validator;
     private final JsonMapper jsonMapper;
+    private final PlatformProperties platform;
 
     public RegistrationService(AccountRepository accounts, OrganizationRepository organizations,
-                               UserDirectory directory, Validator validator, JsonMapper jsonMapper) {
+                               UserDirectory directory, Validator validator, JsonMapper jsonMapper,
+                               PlatformProperties platform) {
         this.accounts = accounts;
         this.organizations = organizations;
         this.directory = directory;
         this.validator = validator;
         this.jsonMapper = jsonMapper;
+        this.platform = platform;
     }
 
     public Optional<Account> findExisting(String sub) {
@@ -69,6 +73,9 @@ public class RegistrationService {
         Instant now = Instant.now();
         String name = user.name().trim();
 
+        if (platform.isAdmin(user.email())) {
+            return Account.platformAdmin(sub, user.email(), name, draft.phone(), draft.termsVersion(), now);
+        }
         if (draft.type() == AccountType.PERSONAL) {
             return Account.personal(sub, user.email(), name, draft.phone(), draft.termsVersion(), now);
         }
