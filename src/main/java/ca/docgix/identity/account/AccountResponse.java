@@ -5,7 +5,10 @@ import ca.docgix.identity.organization.OrganizationType;
 
 import java.util.UUID;
 
-/** Ce que l'interface reçoit pour savoir qui est connecté. {@code organization} est nul pour un compte personnel. */
+/**
+ * Qui est connecté, pour l'interface et pour docgix-ms-core. {@code organization}
+ * est nul pour un compte personnel.
+ */
 public record AccountResponse(
         UUID id,
         AccountType type,
@@ -19,12 +22,13 @@ public record AccountResponse(
 ) {
 
     public record OrganizationSummary(UUID id, String name, OrganizationType type, String city, String countryCode,
-                                      boolean verified, boolean adminMfaRequired) {
+                                      String language, String timeZone, boolean verified,
+                                      boolean adminMfaRequired) {
 
         static OrganizationSummary from(Organization organization) {
             return new OrganizationSummary(organization.getId(), organization.getName(), organization.getType(),
-                    organization.getCity(), organization.getCountryCode(), organization.isVerified(),
-                    organization.isAdminMfaRequired());
+                    organization.getCity(), organization.getCountryCode(), organization.getLanguage(),
+                    organization.getTimeZone(), organization.isVerified(), organization.isAdminMfaRequired());
         }
     }
 

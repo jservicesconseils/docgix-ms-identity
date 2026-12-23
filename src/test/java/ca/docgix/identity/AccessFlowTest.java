@@ -92,7 +92,8 @@ class AccessFlowTest {
                 .andExpect(jsonPath("$.code").value("INVITATION_PENDING"));
         call(sub, post("/api/v1/me/activation"), TERMS).andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("FRONT_DESK"))
-                .andExpect(jsonPath("$.organization.name").value("Mairie de Novikopé"));
+                .andExpect(jsonPath("$.organization.name").value("Mairie de Novikopé"))
+                .andExpect(jsonPath("$.organization.timeZone").value("Africa/Lome"));
         call(sub, get("/api/v1/me")).andExpect(status().isOk());
         assertThat(member().getTermsVersion()).isEqualTo("v1");
     }
