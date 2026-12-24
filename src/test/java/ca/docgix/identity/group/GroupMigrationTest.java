@@ -49,6 +49,16 @@ class GroupMigrationTest {
                 select permission from group_permissions p join access_groups g on g.id = p.group_id
                 where g.name = 'Guichet'""").query(String.class).list();
         assertThat(desk.stream().map(Permission::of)).hasSize(11).contains(Permission.INBOX_SIGN);
+        assertThat(statistics(sql, "Supervision")).containsExactly("statistics.people", "statistics.read");
+        assertThat(statistics(sql, "Audit")).containsExactly("statistics.read");
+        assertThat(statistics(sql, "Guichet")).isEmpty();
+    }
+
+    private static List<String> statistics(JdbcClient sql, String group) {
+        return sql.sql("""
+                select permission from group_permissions p join access_groups g on g.id = p.group_id
+                where g.name = ? and permission like 'statistics.%' order by permission""")
+                .param(group).query(String.class).list();
     }
 
     private static List<String> groupOf(JdbcClient sql, String role) {

@@ -15,6 +15,9 @@ import java.util.Set;
  * docgix-ms-core (Permission.java), et gardées en base : ne pas les renommer.
  */
 public enum Permission {
+    STATISTICS_READ("statistics.read", Menu.DASHBOARD, true),
+    /** Le temps passé par chaque employé, à part : c'est une donnée personnelle. */
+    STATISTICS_PEOPLE("statistics.people", Menu.DASHBOARD, false),
     INBOX_COMPLETE("inbox.complete", Menu.INBOX, false),
     INBOX_ASSIGN("inbox.assign", Menu.INBOX, false),
     INBOX_FORWARD("inbox.forward", Menu.INBOX, false),
