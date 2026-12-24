@@ -26,6 +26,8 @@ public enum Permission {
     REGISTRY_FORWARD("registry.forward", Menu.REGISTRY, false),
     REGISTRY_MOVE("registry.move", Menu.REGISTRY, false),
     SCAN_ADD("scan.add", Menu.SCAN, true),
+    /** Suivre ce que l'organisation a déposé dans d'autres (docgix-ms-core). */
+    DEPOSITS_READ("deposits.read", Menu.DEPOSITS, true),
     SETTINGS_MANAGE("settings.manage", Menu.SETTINGS, true),
     USERS_READ("users.read", Menu.USERS, true),
     USERS_INVITE("users.invite", Menu.USERS, false),
