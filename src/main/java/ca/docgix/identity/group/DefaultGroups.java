@@ -13,6 +13,7 @@ import static ca.docgix.identity.group.Permission.FRONT_DESK_REGISTER;
 import static ca.docgix.identity.group.Permission.INBOX_ASSIGN;
 import static ca.docgix.identity.group.Permission.INBOX_COMPLETE;
 import static ca.docgix.identity.group.Permission.INBOX_FORWARD;
+import static ca.docgix.identity.group.Permission.INBOX_SIGN;
 import static ca.docgix.identity.group.Permission.REGISTRY_CLASSIFY;
 import static ca.docgix.identity.group.Permission.REGISTRY_FORWARD;
 import static ca.docgix.identity.group.Permission.REGISTRY_MOVE;
@@ -21,13 +22,13 @@ import static ca.docgix.identity.group.Permission.SCAN_ADD;
 
 /**
  * Les groupes d'une nouvelle organisation, qu'elle change ensuite à son gré.
- * V2__groups.sql a donné les mêmes aux organisations plus anciennes.
+ * V2__groups.sql et V3__sign_right.sql ont donné les mêmes aux organisations plus anciennes.
  */
 @Component
 public class DefaultGroups {
 
-    private static final Set<Permission> AGENT = EnumSet.of(INBOX_COMPLETE, INBOX_ASSIGN, INBOX_FORWARD);
-    private static final Set<Permission> DESK = EnumSet.of(INBOX_COMPLETE, INBOX_ASSIGN, INBOX_FORWARD,
+    private static final Set<Permission> AGENT = EnumSet.of(INBOX_COMPLETE, INBOX_ASSIGN, INBOX_FORWARD, INBOX_SIGN);
+    private static final Set<Permission> DESK = EnumSet.of(INBOX_COMPLETE, INBOX_ASSIGN, INBOX_FORWARD, INBOX_SIGN,
             FRONT_DESK_REGISTER, FRONT_DESK_RECEIPT, REGISTRY_READ, REGISTRY_CLASSIFY, REGISTRY_FORWARD,
             REGISTRY_MOVE, SCAN_ADD);
 

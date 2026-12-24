@@ -48,7 +48,7 @@ class GroupMigrationTest {
         List<String> desk = sql.sql("""
                 select permission from group_permissions p join access_groups g on g.id = p.group_id
                 where g.name = 'Guichet'""").query(String.class).list();
-        assertThat(desk.stream().map(Permission::of)).hasSize(10);
+        assertThat(desk.stream().map(Permission::of)).hasSize(11).contains(Permission.INBOX_SIGN);
     }
 
     private static List<String> groupOf(JdbcClient sql, String role) {

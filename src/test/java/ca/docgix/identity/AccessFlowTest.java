@@ -238,7 +238,8 @@ class AccessFlowTest {
         call("admin", put("/api/v1/users/{id}", member.getId()),
                 details(group(admin, "Audit"), group(admin, "Traitement des documents"))).andExpect(status().isOk());
         call(member.getCognitoSub(), get("/api/v1/me")).andExpect(jsonPath("$.permissions",
-                containsInAnyOrder("registry.read", "inbox.complete", "inbox.assign", "inbox.forward")));
+                containsInAnyOrder("registry.read", "inbox.complete", "inbox.assign", "inbox.forward",
+                        "inbox.sign")));
 
         call("admin", put("/api/v1/groups/{id}", group(admin, "Audit").getId()),
                 form("Audit", "\"users.read\"", member)).andExpect(status().isOk());

@@ -18,6 +18,7 @@ public enum Permission {
     INBOX_COMPLETE("inbox.complete", Menu.INBOX, false),
     INBOX_ASSIGN("inbox.assign", Menu.INBOX, false),
     INBOX_FORWARD("inbox.forward", Menu.INBOX, false),
+    INBOX_SIGN("inbox.sign", Menu.INBOX, false),
     FRONT_DESK_REGISTER("front-desk.register", Menu.FRONT_DESK, true),
     FRONT_DESK_RECEIPT("front-desk.receipt", Menu.FRONT_DESK, false),
     REGISTRY_READ("registry.read", Menu.REGISTRY, true),
