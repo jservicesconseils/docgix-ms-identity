@@ -24,7 +24,7 @@ import static ca.docgix.identity.group.Permission.STATISTICS_READ;
 
 /**
  * Les groupes d'une nouvelle organisation, qu'elle change ensuite à son gré.
- * V2__groups.sql, V3__sign_right.sql et V4__statistics_rights.sql ont donné les mêmes aux organisations plus anciennes.
+ * V2__groups.sql, V3__sign_right.sql et V6__statistics_rights.sql ont donné les mêmes aux organisations plus anciennes.
  */
 @Component
 public class DefaultGroups {
