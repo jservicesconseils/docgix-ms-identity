@@ -6,6 +6,7 @@ import ca.docgix.identity.account.AccountType;
 import ca.docgix.identity.common.ApiException;
 import ca.docgix.identity.directory.UserDirectory;
 import ca.docgix.identity.directory.UserDirectory.DirectoryUser;
+import ca.docgix.identity.group.DefaultGroups;
 import ca.docgix.identity.organization.Organization;
 import ca.docgix.identity.organization.OrganizationRepository;
 import ca.docgix.identity.platform.PlatformProperties;
@@ -27,16 +28,18 @@ public class RegistrationService {
 
     private final AccountRepository accounts;
     private final OrganizationRepository organizations;
+    private final DefaultGroups defaultGroups;
     private final UserDirectory directory;
     private final Validator validator;
     private final JsonMapper jsonMapper;
     private final PlatformProperties platform;
 
     public RegistrationService(AccountRepository accounts, OrganizationRepository organizations,
-                               UserDirectory directory, Validator validator, JsonMapper jsonMapper,
-                               PlatformProperties platform) {
+                               DefaultGroups defaultGroups, UserDirectory directory, Validator validator,
+                               JsonMapper jsonMapper, PlatformProperties platform) {
         this.accounts = accounts;
         this.organizations = organizations;
+        this.defaultGroups = defaultGroups;
         this.directory = directory;
         this.validator = validator;
         this.jsonMapper = jsonMapper;
@@ -83,8 +86,8 @@ public class RegistrationService {
         SignupDraft.OrganizationDraft org = draft.organization();
         Organization organization = organizations.save(new Organization(org.type(), org.name().trim(),
                 org.countryCode(), org.city().trim(), draft.language(), draft.timeZone(), now));
-        return Account.organizationAdmin(sub, organization, user.email(), name, draft.jobTitle().trim(),
-                draft.phone(), draft.termsVersion(), now);
+        return Account.organizationAdmin(sub, organization, defaultGroups.create(organization), user.email(), name,
+                draft.jobTitle().trim(), draft.phone(), draft.termsVersion(), now);
     }
 
     private SignupDraft parse(String json) {

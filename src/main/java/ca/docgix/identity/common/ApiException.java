@@ -58,6 +58,24 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.CONFLICT, "OWN_ACCOUNT", "Impossible sur son propre compte");
     }
 
+    public static ApiException nameAlreadyUsed() {
+        return new ApiException(HttpStatus.CONFLICT, "NAME_ALREADY_USED", "Ce nom existe déjà");
+    }
+
+    public static ApiException beyondOwnRights() {
+        return new ApiException(HttpStatus.FORBIDDEN, "BEYOND_OWN_RIGHTS",
+                "Impossible de donner ou de retirer un droit qu'on n'a pas");
+    }
+
+    public static ApiException groupInUse() {
+        return new ApiException(HttpStatus.CONFLICT, "GROUP_IN_USE", "Ce groupe a encore des membres");
+    }
+
+    public static ApiException administratorsGroup() {
+        return new ApiException(HttpStatus.CONFLICT, "ADMINISTRATORS_GROUP",
+                "Le groupe des administrateurs ne se supprime pas");
+    }
+
     public static ApiException alreadyActivated() {
         return new ApiException(HttpStatus.CONFLICT, "ALREADY_ACTIVATED", "Cette personne a déjà activé son compte");
     }

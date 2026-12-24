@@ -1,6 +1,6 @@
 # docgix-ms-identity
 
-Service des comptes de DocGix : inscription d'une organisation ou d'une personne, connexion, invitations et rôles, vérification des organisations. Java 21 et Spring Boot, même architecture que les services de Cornalix. Les mots de passe et les codes sont gérés par Amazon Cognito ; ce service ne les voit jamais.
+Service des comptes de DocGix : inscription d'une organisation ou d'une personne, connexion, invitations, groupes et droits, vérification des organisations. Java 21 et Spring Boot, même architecture que les services de Cornalix. Les mots de passe et les codes sont gérés par Amazon Cognito ; ce service ne les voit jamais.
 
 Tickets : DFD-109 (organisation), DFD-64 (compte personnel), DFD-22 (connexion et double authentification), DFD-25 et DFD-28 (utilisateurs).
 
@@ -35,7 +35,16 @@ Un compte personnel créé avec un courriel de `PLATFORM_ADMIN_EMAILS` (en local
 
 ## Utilisateurs d'une organisation
 
-Un administrateur invite ses collègues (`/api/v1/users`). Cognito envoie un mot de passe provisoire valable 7 jours ; la personne choisit le sien et accepte les conditions à la première connexion. Désactiver un compte ferme ses sessions et le bloque aussitôt. Les droits sont lus en base à chaque appel, pas dans le jeton.
+Une personne qui en a le droit invite ses collègues (`/api/v1/users`). Cognito envoie un mot de passe provisoire valable 7 jours ; la personne choisit le sien et accepte les conditions à la première connexion. Désactiver un compte ferme ses sessions et le bloque aussitôt. Les droits sont lus en base à chaque appel, pas dans le jeton.
+
+## Groupes et droits
+
+Comme dans BorderBridge, on affecte des menus et des actions à un groupe, puis des personnes au groupe (`/api/v1/groups`, DFD-26). Une personne peut être dans plusieurs groupes : ses droits s'additionnent. `GET /api/v1/me` renvoie `permissions`, dont docgix-ui et docgix-ms-core se servent.
+
+- La liste des droits est dans `Permission.java`. Donner une action donne aussi le menu où elle se trouve. Pour un nouvel écran : ajouter le droit ici, dans `Permission.java` de docgix-ms-core s'il y sert, et ses textes dans docgix-ui.
+- Chaque organisation commence avec cinq groupes (`DefaultGroups.java`), qu'elle change à son gré. Celui des administrateurs a toujours tous les droits et ne se supprime pas.
+- Personne ne donne ni ne retire un droit qu'il n'a pas, et ne modifie quelqu'un qui a plus de droits que lui. Un administrateur ne peut pas quitter lui-même le groupe des administrateurs.
+- Un groupe qui a encore des membres ne se supprime pas.
 
 ## Production
 

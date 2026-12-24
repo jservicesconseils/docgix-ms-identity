@@ -1,5 +1,8 @@
 package ca.docgix.identity.account;
 
+import ca.docgix.identity.common.ApiException;
+import ca.docgix.identity.group.Group;
+import ca.docgix.identity.group.Permission;
 import ca.docgix.identity.organization.Organization;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,10 +11,16 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /** Le compte d'une personne. Le mot de passe n'est jamais ici : Cognito s'en charge. */
@@ -46,6 +55,12 @@ public class Account {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AccountRole role;
+
+    /** Vide pour un compte personnel ou de l'équipe DocGix. */
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "account_groups", joinColumns = @JoinColumn(name = "account_id"),
+            inverseJoinColumns = @JoinColumn(name = "group_id"))
+    private Set<Group> groups = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -86,10 +101,13 @@ public class Account {
         }
     }
 
-    public static Account organizationAdmin(String cognitoSub, Organization organization, String email, String fullName,
-                                            String jobTitle, String phone, String termsVersion, Instant now) {
-        return new Account(cognitoSub, AccountType.ORGANIZATION, AccountRole.ORGANIZATION_ADMIN, organization, email,
+    public static Account organizationAdmin(String cognitoSub, Organization organization, Group administrators,
+                                            String email, String fullName, String jobTitle, String phone,
+                                            String termsVersion, Instant now) {
+        Account account = new Account(cognitoSub, AccountType.ORGANIZATION, AccountRole.MEMBER, organization, email,
                 fullName, jobTitle, phone, termsVersion, now);
+        account.setGroups(Set.of(administrators));
+        return account;
     }
 
     public static Account personal(String cognitoSub, String email, String fullName, String phone,
@@ -100,9 +118,11 @@ public class Account {
 
     /** Membre invité par un administrateur : inactif jusqu'à ce qu'il accepte les conditions. */
     public static Account invited(String cognitoSub, Organization organization, String email, String fullName,
-                                  String jobTitle, AccountRole role, Instant now) {
-        return new Account(cognitoSub, AccountType.ORGANIZATION, role, organization, email,
+                                  String jobTitle, Collection<Group> groups, Instant now) {
+        Account account = new Account(cognitoSub, AccountType.ORGANIZATION, AccountRole.MEMBER, organization, email,
                 fullName, jobTitle, null, null, now);
+        account.setGroups(groups);
+        return account;
     }
 
     public static Account platformAdmin(String cognitoSub, String email, String fullName, String phone,
@@ -121,10 +141,40 @@ public class Account {
         this.invitedAt = now;
     }
 
-    public void update(String fullName, String jobTitle, AccountRole role) {
+    public void update(String fullName, String jobTitle) {
         this.fullName = fullName;
         this.jobTitle = jobTitle;
-        this.role = role;
+    }
+
+    public final void setGroups(Collection<Group> groups) {
+        this.groups.retainAll(groups);
+        this.groups.addAll(groups);
+        this.role = roleIn(groups);
+    }
+
+    public static AccountRole roleIn(Collection<Group> groups) {
+        return groups.stream().anyMatch(Group::isAdministrators) ? AccountRole.ORGANIZATION_ADMIN : AccountRole.MEMBER;
+    }
+
+    public Set<Group> getGroups() {
+        return Set.copyOf(groups);
+    }
+
+    /** Les droits de tous ses groupes réunis. */
+    public Set<Permission> getPermissions() {
+        Set<Permission> permissions = EnumSet.noneOf(Permission.class);
+        groups.forEach(group -> permissions.addAll(group.getPermissions()));
+        return permissions;
+    }
+
+    /** Refuse de toucher à un groupe qui donne plus de droits que l'on n'en a soi-même. */
+    public void requireRightsOver(Group group) {
+        boolean allowed = group.isAdministrators()
+                ? role == AccountRole.ORGANIZATION_ADMIN
+                : getPermissions().containsAll(group.getPermissions());
+        if (!allowed) {
+            throw ApiException.beyondOwnRights();
+        }
     }
 
     public void disable() {

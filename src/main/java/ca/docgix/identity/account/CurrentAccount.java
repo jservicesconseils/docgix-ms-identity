@@ -1,12 +1,15 @@
 package ca.docgix.identity.account;
 
 import ca.docgix.identity.common.ApiException;
+import ca.docgix.identity.group.Permission;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
+
 /**
  * Qui appelle, et avec quel droit. Lu en base à chaque appel plutôt que dans le
- * jeton : une désactivation ou un changement de rôle prend effet tout de suite.
+ * jeton : une désactivation ou un changement de groupe prend effet tout de suite.
  */
 @Component
 public class CurrentAccount {
@@ -33,6 +36,15 @@ public class CurrentAccount {
             throw ApiException.forbidden();
         }
         requireMfa(account);
+        return account;
+    }
+
+    /** Un membre dont au moins un groupe donne l'un de ces droits. */
+    public Account withAny(Jwt jwt, Permission... permissions) {
+        Account account = organizationMember(jwt);
+        if (Arrays.stream(permissions).noneMatch(account.getPermissions()::contains)) {
+            throw ApiException.forbidden();
+        }
         return account;
     }
 
