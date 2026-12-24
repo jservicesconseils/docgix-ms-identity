@@ -46,6 +46,10 @@ Comme dans BorderBridge, on affecte des menus et des actions à un groupe, puis 
 - Personne ne donne ni ne retire un droit qu'il n'a pas, et ne modifie quelqu'un qui a plus de droits que lui. Un administrateur ne peut pas quitter lui-même le groupe des administrateurs.
 - Un groupe qui a encore des membres ne se supprime pas.
 
+## Recherche au guichet
+
+`GET /api/v1/organizations?query=` et `/organizations/{id}/people?query=` servent à retrouver l'organisation et le nom d'un déposant. Il faut le droit d'enregistrer un document. Une organisation se cherche avec deux lettres au moins, une personne avec trois. La réponse donne huit résultats au plus, avec le nom et la fonction seulement, jamais la liste du personnel.
+
 ## Production
 
 Profil Spring `prod`, PostgreSQL (schéma `identity`, migrations Flyway). Variables obligatoires : `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `CORS_ALLOWED_ORIGINS`, `COGNITO_REGION`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `PLATFORM_ADMIN_EMAILS` (courriels séparés par des virgules).

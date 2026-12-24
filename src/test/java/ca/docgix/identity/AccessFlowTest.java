@@ -300,6 +300,35 @@ class AccessFlowTest {
         call("platform", get("/api/v1/groups")).andExpect(status().isForbidden());
     }
 
+    // --- Un déposant venu d'une autre organisation
+
+    @Test
+    void frontDesk_findsAnotherOrganization_andOnePersonAtATime() throws Exception {
+        String search = "/api/v1/organizations";
+        String lake = otherAdmin.getOrganization().getId().toString();
+        call("admin", get(search).param("query", "universite du")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].id").value(lake))
+                .andExpect(jsonPath("$[0].verified").value(false));
+        call("admin", get(search).param("query", "LAC")).andExpect(jsonPath("$.length()").value(1));
+        // Sa propre organisation, un morceau de mot, une seule lettre : rien.
+        for (String query : new String[]{"mairie", "versite", "l", "%%", ""}) {
+            call("admin", get(search).param("query", query)).andExpect(jsonPath("$.length()").value(0));
+        }
+
+        String people = search + "/" + lake + "/people";
+        String start = otherAdmin.getFullName().substring(0, 3);
+        call("admin", get(people).param("query", start)).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].fullName").value(otherAdmin.getFullName()))
+                .andExpect(jsonPath("$[0].email").doesNotExist());
+        for (String query : new String[]{"", start.substring(0, 2), "%%%", "   "}) {
+            call("admin", get(people).param("query", query)).andExpect(jsonPath("$.length()").value(0));
+        }
+        call("admin", get(people + "/" + otherAdmin.getId())).andExpect(status().isOk());
+        call("admin", get(people + "/" + admin.getId())).andExpect(status().isNotFound());
+        call("admin", get(search + "/" + UUID.randomUUID())).andExpect(status().isNotFound());
+        call("platform", get(search).param("query", "lac")).andExpect(status().isForbidden());
+    }
+
     private static void beyond(ResultActions result) throws Exception {
         result.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("BEYOND_OWN_RIGHTS"));
     }
