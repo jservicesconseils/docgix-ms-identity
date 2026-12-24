@@ -11,6 +11,7 @@ public enum Menu {
     FRONT_DESK("frontDesk"),
     REGISTRY("registry"),
     SCAN("toScan"),
+    TRACKING("tracking"),
     SETTINGS("mailroom"),
     USERS("users"),
     GROUPS("groups");
