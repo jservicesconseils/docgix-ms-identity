@@ -9,7 +9,7 @@ public enum Menu {
     FRONT_DESK("frontDesk"),
     REGISTRY("registry"),
     SCAN("toScan"),
-    DEPOSITS("deposits"),
+    TRACKING("tracking"),
     SETTINGS("mailroom"),
     USERS("users"),
     GROUPS("groups");
